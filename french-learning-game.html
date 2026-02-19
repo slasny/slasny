@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apprendre le français — Jeu de dialogues</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #FDF6E3;
+  --cream-dark: #F5E6C8;
+  --bordeaux: #722F37;
+  --bordeaux-light: #8B3A42;
+  --gold: #C5962C;
+  --gold-light: #D4A843;
+  --brown: #5C3D2E;
+  --brown-light: #7A5540;
+  --text: #3B2314;
+  --text-light: #6B4C3B;
+  --green: #4A7C59;
+  --green-light: #5D9B6E;
+  --red: #A63D40;
+  --white: #FFFDF7;
+}
+
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 640px;
+  padding: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--gold);
+  margin-bottom: 12px;
+}
+
+.hearts {
+  font-size: 1.5rem;
+  letter-spacing: 4px;
+}
+
+.level-label {
+  font-size: 0.85rem;
+  color: var(--bordeaux);
+  font-weight: bold;
+  text-align: right;
+  max-width: 60%;
+}
+
+/* Progress bar */
+.progress-wrapper {
+  width: 100%;
+  background: var(--cream-dark);
+  border-radius: 10px;
+  height: 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--gold);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bordeaux), var(--gold));
+  border-radius: 10px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* Dialogue area */
+.dialogue-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.avatar-wrapper {
+  margin: 12px 0 8px;
+  text-align: center;
+}
+
+.avatar-svg {
+  width: 80px;
+  height: 80px;
+}
+
+.char-name {
+  font-size: 1rem;
+  color: var(--bordeaux);
+  font-weight: bold;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+
+.speech-bubble {
+  background: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid var(--gold);
+}
+
+/* Options */
+.options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.option-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1rem;
+  padding: 14px 20px;
+  border: 2px solid var(--bordeaux);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: var(--cream-dark);
+  border-color: var(--gold);
+  transform: translateX(4px);
+}
+
+.option-btn:disabled {
+  cursor: default;
+}
+
+.option-btn.correct {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.option-btn.wrong {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* Feedback */
+.feedback {
+  text-align: center;
+  font-size: 1rem;
+  margin: 8px 0 16px;
+  min-height: 1.5em;
+  font-style: italic;
+  color: var(--text-light);
+}
+
+.feedback.positive { color: var(--green); }
+.feedback.negative { color: var(--red); }
+
+/* Continue button */
+.continue-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1rem;
+  padding: 12px 32px;
+  background: var(--bordeaux);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  align-self: center;
+  display: none;
+}
+
+.continue-btn:hover {
+  background: var(--bordeaux-light);
+  transform: scale(1.03);
+}
+
+/* Screens */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+}
+
+.screen h1 {
+  font-size: 2rem;
+  color: var(--bordeaux);
+  margin-bottom: 8px;
+}
+
+.screen h2 {
+  font-size: 1.3rem;
+  color: var(--gold);
+  margin-bottom: 24px;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.screen p {
+  font-size: 1rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+.screen .big-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  padding: 16px 48px;
+  background: var(--bordeaux);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-top: 8px;
+}
+
+.screen .big-btn:hover {
+  background: var(--bordeaux-light);
+  transform: scale(1.04);
+}
+
+.screen .fleur {
+  font-size: 2.5rem;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.result-box {
+  background: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 20px 28px;
+  margin: 16px 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.level-list-screen {
+  max-height: 50vh;
+  overflow-y: auto;
+  text-align: left;
+  margin: 12px 0;
+  width: 100%;
+  max-width: 400px;
+}
+
+.level-list-screen div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--cream-dark);
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+
+.level-list-screen div.done { color: var(--green); }
+.level-list-screen div.current { color: var(--bordeaux); font-weight: bold; }
+
+.decorative-line {
+  width: 60px;
+  height: 2px;
+  background: var(--gold);
+  margin: 12px auto;
+}
+
+/* Game over shaking animation */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.shake { animation: shake 0.5s ease; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container { padding: 10px; }
+  .speech-bubble { padding: 14px 16px; font-size: 1rem; }
+  .option-btn { padding: 12px 14px; font-size: 0.95rem; }
+  .screen h1 { font-size: 1.6rem; }
+  .avatar-svg { width: 64px; height: 64px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+'use strict';
+
+// ===================== AVATAR SVG GENERATORS =====================
+const AVATARS = {
+  homme1: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="30" r="20" fill="${c1}"/><circle cx="33" cy="27" r="2.5" fill="#333"/><circle cx="47" cy="27" r="2.5" fill="#333"/><path d="M34 35 Q40 40 46 35" stroke="#333" fill="none" stroke-width="1.5"/><rect x="20" y="50" width="40" height="28" rx="8" fill="${c2}"/><rect x="25" y="14" width="30" height="12" rx="4" fill="${c1}" opacity="0.7"/></svg>`,
+  femme1: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="30" r="20" fill="${c1}"/><circle cx="33" cy="27" r="2.5" fill="#333"/><circle cx="47" cy="27" r="2.5" fill="#333"/><path d="M34 35 Q40 40 46 35" stroke="#333" fill="none" stroke-width="1.5"/><path d="M20 22 Q22 8 40 10 Q58 8 60 22 L58 30 Q55 18 40 16 Q25 18 22 30Z" fill="${c2}"/><rect x="20" y="50" width="40" height="28" rx="8" fill="${c2}"/></svg>`,
+  homme2: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="30" r="20" fill="${c1}"/><rect x="30" cy="24" width="8" height="3" rx="1" fill="#333"/><rect x="42" cy="24" width="8" height="3" rx="1" fill="#333"/><circle cx="33" cy="27" r="2" fill="#333"/><circle cx="47" cy="27" r="2" fill="#333"/><path d="M36 36 L44 36" stroke="#333" stroke-width="1.5"/><rect x="18" y="50" width="44" height="28" rx="8" fill="${c2}"/><rect x="26" y="12" width="28" height="8" rx="3" fill="#555"/></svg>`,
+  femme2: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="30" r="20" fill="${c1}"/><circle cx="33" cy="27" r="2.5" fill="#333"/><circle cx="47" cy="27" r="2.5" fill="#333"/><path d="M35 35 Q40 39 45 35" stroke="#C44" fill="none" stroke-width="1.5"/><ellipse cx="40" cy="12" rx="22" ry="8" fill="${c2}"/><path d="M18 12 Q18 40 22 50" stroke="${c2}" fill="none" stroke-width="5"/><path d="M62 12 Q62 40 58 50" stroke="${c2}" fill="none" stroke-width="5"/><rect x="22" y="50" width="36" height="28" rx="8" fill="${c2}" opacity="0.8"/></svg>`,
+  enfant: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="32" r="18" fill="${c1}"/><circle cx="34" cy="29" r="3" fill="#333"/><circle cx="46" cy="29" r="3" fill="#333"/><path d="M35 37 Q40 42 45 37" stroke="#333" fill="none" stroke-width="1.5"/><rect x="24" y="52" width="32" height="24" rx="6" fill="${c2}"/><circle cx="40" cy="16" r="5" fill="${c2}"/></svg>`,
+  vieux: (c1, c2) => `<svg viewBox="0 0 80 80" class="avatar-svg"><circle cx="40" cy="30" r="20" fill="${c1}"/><circle cx="33" cy="27" r="2" fill="#333"/><circle cx="47" cy="27" r="2" fill="#333"/><path d="M34 36 Q40 39 46 36" stroke="#333" fill="none" stroke-width="1.2"/><path d="M28 23 L38 25" stroke="#999" fill="none" stroke-width="1"/><path d="M42 25 L52 23" stroke="#999" fill="none" stroke-width="1"/><rect x="20" y="50" width="40" height="28" rx="8" fill="${c2}"/><rect x="24" y="10" width="32" height="10" rx="4" fill="#CCC"/></svg>`
+};
+
+const CHARACTERS = [
+  { name: 'Marie', avatar: 'femme1', c1: '#FDDCB5', c2: '#722F37' },
+  { name: 'Pierre', avatar: 'homme1', c1: '#F5D5A8', c2: '#3A5F7A' },
+  { name: 'Sophie', avatar: 'femme2', c1: '#FDE0C8', c2: '#8B4513' },
+  { name: 'Jean', avatar: 'homme2', c1: '#E8C89E', c2: '#2F4538' },
+  { name: 'Luc', avatar: 'homme1', c1: '#F0D0A0', c2: '#5C4033' },
+  { name: 'Claire', avatar: 'femme1', c1: '#FDD8C0', c2: '#6B3A5D' },
+  { name: 'Paul', avatar: 'homme2', c1: '#E5C494', c2: '#4A4A6A' },
+  { name: 'Camille', avatar: 'femme2', c1: '#FDDAB5', c2: '#A0522D' },
+  { name: 'Nicolas', avatar: 'homme1', c1: '#F2C88A', c2: '#556B2F' },
+  { name: 'Émilie', avatar: 'femme1', c1: '#FDE4CC', c2: '#8B0000' },
+  { name: 'Thomas', avatar: 'homme2', c1: '#DEB887', c2: '#36454F' },
+  { name: 'Léa', avatar: 'femme2', c1: '#FDDCC8', c2: '#704214' },
+  { name: 'Antoine', avatar: 'vieux', c1: '#E8C89E', c2: '#4A3728' },
+  { name: 'Monique', avatar: 'femme1', c1: '#F5D0B0', c2: '#7B3F00' },
+  { name: 'Henri', avatar: 'vieux', c1: '#DEB080', c2: '#2C3E50' },
+  { name: 'Julie', avatar: 'femme2', c1: '#FDDACA', c2: '#993366' },
+  { name: 'Marc', avatar: 'homme1', c1: '#E8C090', c2: '#3B5998' },
+  { name: 'Isabelle', avatar: 'femme1', c1: '#FDE0C0', c2: '#800020' },
+  { name: 'Louis', avatar: 'enfant', c1: '#FDDCB5', c2: '#FF6347' },
+  { name: 'Chloé', avatar: 'femme2', c1: '#FDE8D0', c2: '#C71585' },
+  { name: 'François', avatar: 'homme2', c1: '#D2B48C', c2: '#2F4F4F' },
+  { name: 'Nathalie', avatar: 'femme1', c1: '#FDD5B0', c2: '#8B4789' },
+  { name: 'Philippe', avatar: 'homme1', c1: '#E0C090', c2: '#4B0082' },
+  { name: 'Martine', avatar: 'femme2', c1: '#FDDCC0', c2: '#B22222' },
+  { name: 'Alain', avatar: 'homme2', c1: '#D4AA70', c2: '#333355' },
+  { name: 'Céline', avatar: 'femme1', c1: '#FDE0D0', c2: '#A0306A' },
+  { name: 'Jacques', avatar: 'vieux', c1: '#D4A870', c2: '#3C3C3C' },
+  { name: 'Véronique', avatar: 'femme2', c1: '#FDD8B8', c2: '#7A3B2E' },
+  { name: 'Brigitte', avatar: 'femme1', c1: '#FDE0C8', c2: '#9B111E' }
+];
+
+const POSITIVE = [
+  'Très bien !', 'Excellent !', 'Bravo !', 'Parfait !', 'Magnifique !',
+  'Formidable !', 'C\'est correct !', 'Bien joué !', 'Super !'
+];
+
+const NEGATIVE = [
+  'Dommage…', 'Ce n\'est pas correct.', 'Pas tout à fait…',
+  'Essayez encore la prochaine fois.', 'Pas exactement…'
+];
+
+// ===================== ALL 29 LEVELS =====================
+const LEVELS = [
+  // 1. Dire bonjour
+  {
+    title: 'Dire bonjour',
+    dialogues: [
+      { char: 0, speech: 'Vous entrez dans un café le matin. Le serveur vous dit :', prompt: 'Bonjour ! Comment allez-vous ?', options: ['Très bien, merci !', 'Au revoir !', 'Bonne nuit !'], correct: 0 },
+      { char: 1, speech: 'Pierre vous rencontre dans la rue.', prompt: 'Salut ! Ça va ?', options: ['Bonsoir !', 'Oui, ça va bien, merci !', 'Pardon !'], correct: 1 },
+      { char: 2, speech: 'Sophie arrive au bureau le matin.', prompt: 'Bonjour Sophie ! Comment vas-tu ?', options: ['Je vais bien, merci ! Et toi ?', 'Bonne nuit, Sophie !', 'À demain !'], correct: 0 },
+      { char: 3, speech: 'C\'est le soir. Jean rentre à la maison.', prompt: 'Comment dit-on « hello » le soir ?', options: ['Bonjour !', 'Salut !', 'Bonsoir !'], correct: 2 },
+      { char: 4, speech: 'Luc dit bonjour à un ami.', prompt: 'Salut ! Quoi de neuf ?', options: ['Rien de spécial, et toi ?', 'Au revoir !', 'Merci beaucoup !'], correct: 0 },
+      { char: 5, speech: 'Claire rencontre sa voisine.', prompt: 'Bonjour, madame ! Comment allez-vous ?', options: ['Excusez-moi.', 'Je vais bien, merci.', 'Bonne nuit.'], correct: 1 }
+    ]
+  },
+  // 2. Dire au revoir
+  {
+    title: 'Dire au revoir',
+    dialogues: [
+      { char: 6, speech: 'Paul quitte le bureau.', prompt: 'Paul dit à ses collègues :', options: ['Bonjour !', 'Au revoir ! À demain !', 'Salut, ça va ?'], correct: 1 },
+      { char: 7, speech: 'Camille dit au revoir à une amie.', prompt: 'Salut ! À bientôt !', options: ['À bientôt !', 'Bonjour !', 'Bonsoir !'], correct: 0 },
+      { char: 8, speech: 'Nicolas part en vacances.', prompt: 'Comment dit-on « see you soon » ?', options: ['Bonne nuit !', 'À bientôt !', 'Bonjour !'], correct: 1 },
+      { char: 9, speech: 'Émilie quitte ses amis le soir.', prompt: 'Bonne nuit ! À demain !', options: ['Bonne nuit !', 'Bon matin !', 'Bonjour !'], correct: 0 },
+      { char: 10, speech: 'Thomas part pour le week-end.', prompt: 'Thomas dit :', options: ['Bon week-end !', 'Bonsoir !', 'Salut, ça va ?'], correct: 0 },
+      { char: 11, speech: 'Léa quitte un magasin.', prompt: 'Merci ! …', options: ['Bonjour !', 'Au revoir et bonne journée !', 'Bonsoir !'], correct: 1 }
+    ]
+  },
+  // 3. L'état civil et la nationalité (ÊTRE)
+  {
+    title: 'L\'état civil et la nationalité',
+    dialogues: [
+      { char: 0, speech: 'Marie se présente.', prompt: 'Je … française.', options: ['suis', 'es', 'est'], correct: 0 },
+      { char: 1, speech: 'Pierre parle de son ami.', prompt: 'Il … espagnol.', options: ['suis', 'sommes', 'est'], correct: 2 },
+      { char: 2, speech: 'Sophie et Claire parlent.', prompt: 'Nous … italiennes.', options: ['êtes', 'sommes', 'sont'], correct: 1 },
+      { char: 3, speech: 'Jean demande à Paul :', prompt: 'Tu … marié ?', options: ['suis', 'es', 'est'], correct: 1 },
+      { char: 4, speech: 'Luc parle de ses amis.', prompt: 'Ils … allemands.', options: ['sommes', 'êtes', 'sont'], correct: 2 },
+      { char: 5, speech: 'Claire est au consulat.', prompt: 'Vous … célibataire ?', options: ['êtes', 'est', 'suis'], correct: 0 }
+    ]
+  },
+  // 4. L'alphabet
+  {
+    title: 'L\'alphabet',
+    dialogues: [
+      { char: 6, speech: 'Paul épelle son nom.', prompt: 'P-A-U-L. Quelle est la deuxième lettre ?', options: ['P', 'A', 'U'], correct: 1 },
+      { char: 7, speech: 'Comment dit-on la lettre « E » en français ?', prompt: 'La lettre « E » se prononce :', options: ['/e/', '/i/', '/a/'], correct: 0 },
+      { char: 8, speech: 'Nicolas épelle son prénom.', prompt: 'N-I-C-O-L-A-S. Combien de lettres ?', options: ['Six', 'Sept', 'Huit'], correct: 1 },
+      { char: 9, speech: 'Émilie demande.', prompt: 'Comment ça s\'écrit ? Pouvez-vous … ?', options: ['épeler', 'manger', 'chanter'], correct: 0 },
+      { char: 10, speech: 'Thomas épelle son adresse e-mail.', prompt: 'Le signe « @ » se dit en français :', options: ['arobase', 'escargot', 'cercle'], correct: 0 },
+      { char: 11, speech: 'Léa cherche une lettre.', prompt: 'Quelle lettre vient après « M » ?', options: ['L', 'N', 'O'], correct: 1 }
+    ]
+  },
+  // 5. La famille (compter de 0 à 20, AVOIR)
+  {
+    title: 'La famille',
+    dialogues: [
+      { char: 0, speech: 'Marie parle de sa famille.', prompt: 'J\'… deux frères.', options: ['ai', 'as', 'a'], correct: 0 },
+      { char: 1, speech: 'Pierre parle de ses enfants.', prompt: 'Il … trois enfants.', options: ['ai', 'avons', 'a'], correct: 2 },
+      { char: 12, speech: 'Antoine est grand-père.', prompt: 'Le père de mon père est mon …', options: ['oncle', 'grand-père', 'cousin'], correct: 1 },
+      { char: 2, speech: 'Sophie compte ses cousins.', prompt: 'Combien font dix plus cinq ?', options: ['Douze', 'Quinze', 'Vingt'], correct: 1 },
+      { char: 3, speech: 'Jean parle de sa sœur.', prompt: 'La fille de ma mère est ma …', options: ['tante', 'cousine', 'sœur'], correct: 2 },
+      { char: 5, speech: 'Claire a une grande famille.', prompt: 'Nous … quatre enfants.', options: ['avez', 'avons', 'ont'], correct: 1 },
+      { char: 18, speech: 'Louis compte.', prompt: 'Combien font sept plus huit ?', options: ['Treize', 'Quinze', 'Seize'], correct: 1 }
+    ]
+  },
+  // 6. Se présenter (S'APPELER)
+  {
+    title: 'Se présenter',
+    dialogues: [
+      { char: 0, speech: 'Marie se présente.', prompt: 'Je … Marie.', options: ['m\'appelle', 't\'appelles', 's\'appelle'], correct: 0 },
+      { char: 1, speech: 'Pierre demande.', prompt: 'Comment … -vous ?', options: ['t\'appelles', 'vous appelez', 's\'appelle'], correct: 1 },
+      { char: 2, speech: 'Sophie parle de son ami.', prompt: 'Il … Thomas.', options: ['m\'appelle', 's\'appelle', 'nous appelons'], correct: 1 },
+      { char: 3, speech: 'Jean parle à un ami.', prompt: 'Comment tu … ?', options: ['t\'appelles', 'm\'appelle', 's\'appelle'], correct: 0 },
+      { char: 5, speech: 'Claire présente ses amies.', prompt: 'Elles … Sophie et Léa.', options: ['s\'appellent', 'vous appelez', 'nous appelons'], correct: 0 },
+      { char: 4, speech: 'Luc se présente.', prompt: 'Bonjour, je … Luc. Enchanté !', options: ['t\'appelles', 'm\'appelle', 's\'appelle'], correct: 1 }
+    ]
+  },
+  // 7. J'habite… (HABITER)
+  {
+    title: 'J\'habite…',
+    dialogues: [
+      { char: 0, speech: 'Marie parle de sa ville.', prompt: 'J\'… à Paris.', options: ['habite', 'habites', 'habitons'], correct: 0 },
+      { char: 1, speech: 'Pierre demande.', prompt: 'Où … -vous ?', options: ['habite', 'habites', 'habitez'], correct: 2 },
+      { char: 2, speech: 'Sophie parle de ses parents.', prompt: 'Ils … à Lyon.', options: ['habitent', 'habitez', 'habite'], correct: 0 },
+      { char: 3, speech: 'Jean est curieux.', prompt: 'Tu … où ?', options: ['habite', 'habites', 'habitons'], correct: 1 },
+      { char: 4, speech: 'Luc parle de son ami et lui.', prompt: 'Nous … à Marseille.', options: ['habitez', 'habitons', 'habitent'], correct: 1 },
+      { char: 5, speech: 'Claire vient de déménager.', prompt: 'J\'habite … France.', options: ['à', 'au', 'en'], correct: 2 }
+    ]
+  },
+  // 8. Demander/donner adresse et téléphone (compter jusqu'à 99)
+  {
+    title: 'Adresse et numéro de téléphone',
+    dialogues: [
+      { char: 6, speech: 'Paul donne son adresse.', prompt: 'J\'habite au douze, rue Victor Hugo. « Douze » = ?', options: ['10', '12', '20'], correct: 1 },
+      { char: 7, speech: 'Camille demande.', prompt: 'Quelle est votre … ?', options: ['adresse', 'famille', 'profession'], correct: 0 },
+      { char: 8, speech: 'Nicolas donne son numéro.', prompt: 'Mon numéro est le zéro six, quarante-deux... « Quarante-deux » = ?', options: ['32', '42', '52'], correct: 1 },
+      { char: 9, speech: 'Émilie compte.', prompt: 'Combien font trente plus vingt ?', options: ['Quarante', 'Cinquante', 'Soixante'], correct: 1 },
+      { char: 10, speech: 'Thomas épelle un numéro.', prompt: 'Soixante-dix-sept = ?', options: ['67', '77', '87'], correct: 1 },
+      { char: 11, speech: 'Léa demande.', prompt: 'Quel est votre numéro de … ?', options: ['téléphone', 'maison', 'famille'], correct: 0 },
+      { char: 0, speech: 'Marie donne son code postal.', prompt: 'Quatre-vingt-dix-neuf = ?', options: ['89', '99', '79'], correct: 1 }
+    ]
+  },
+  // 9. Demander / dire l'heure
+  {
+    title: 'Demander / dire l\'heure',
+    dialogues: [
+      { char: 1, speech: 'Pierre demande l\'heure.', prompt: 'Quelle … est-il ?', options: ['jour', 'heure', 'date'], correct: 1 },
+      { char: 2, speech: 'Sophie regarde sa montre.', prompt: 'Il est huit heures du matin. C\'est le … .', options: ['matin', 'soir', 'midi'], correct: 0 },
+      { char: 3, speech: 'Jean demande.', prompt: 'Il est midi. « Midi » = ?', options: ['Minuit', '12h00', '6h00'], correct: 1 },
+      { char: 4, speech: 'Luc regarde l\'horloge.', prompt: 'Il est trois heures et quart. « Et quart » = ?', options: ['+30 minutes', '+15 minutes', '+45 minutes'], correct: 1 },
+      { char: 5, speech: 'Claire a rendez-vous.', prompt: 'Il est cinq heures et demie. « Et demie » = ?', options: ['+15 minutes', '+45 minutes', '+30 minutes'], correct: 2 },
+      { char: 6, speech: 'Paul est en retard.', prompt: 'Il est dix heures moins le quart. Cela veut dire :', options: ['9h45', '10h15', '10h45'], correct: 0 }
+    ]
+  },
+  // 10. La date (mois et saisons)
+  {
+    title: 'La date',
+    dialogues: [
+      { char: 7, speech: 'Camille parle de la date.', prompt: 'Quel mois vient après janvier ?', options: ['Mars', 'Février', 'Avril'], correct: 1 },
+      { char: 8, speech: 'Nicolas parle des saisons.', prompt: 'En été, il fait …', options: ['froid', 'chaud', 'frais'], correct: 1 },
+      { char: 9, speech: 'Émilie demande.', prompt: 'Quelle est la date aujourd\'hui ? Nous sommes le …', options: ['premier janvier', 'lundi', 'printemps'], correct: 0 },
+      { char: 10, speech: 'Thomas parle de Noël.', prompt: 'Noël est en …', options: ['novembre', 'décembre', 'janvier'], correct: 1 },
+      { char: 11, speech: 'Léa aime le printemps.', prompt: 'Le printemps commence en …', options: ['mars', 'juin', 'septembre'], correct: 0 },
+      { char: 12, speech: 'Antoine compte les mois.', prompt: 'Combien de mois dans une année ?', options: ['Dix', 'Onze', 'Douze'], correct: 2 }
+    ]
+  },
+  // 11. Le temps qu'il fait
+  {
+    title: 'Le temps qu\'il fait',
+    dialogues: [
+      { char: 0, speech: 'Marie regarde par la fenêtre.', prompt: 'Il … aujourd\'hui. Le ciel est bleu.', options: ['pleut', 'fait beau', 'neige'], correct: 1 },
+      { char: 1, speech: 'Pierre prend son parapluie.', prompt: 'Il … . Prenez un parapluie !', options: ['fait beau', 'fait chaud', 'pleut'], correct: 2 },
+      { char: 2, speech: 'Sophie met son manteau.', prompt: 'Il fait … en hiver.', options: ['chaud', 'froid', 'beau'], correct: 1 },
+      { char: 3, speech: 'Jean regarde la météo.', prompt: 'Quel temps … -il ?', options: ['est', 'a', 'fait'], correct: 2 },
+      { char: 4, speech: 'Luc voit de la neige.', prompt: 'Il … en décembre.', options: ['neige', 'pleut', 'fait chaud'], correct: 0 },
+      { char: 5, speech: 'Claire parle du vent.', prompt: 'Il y a du … aujourd\'hui.', options: ['soleil', 'vent', 'pluie'], correct: 1 }
+    ]
+  },
+  // 12. S'excuser
+  {
+    title: 'S\'excuser',
+    dialogues: [
+      { char: 6, speech: 'Paul bouscule quelqu\'un.', prompt: 'Oh, … !', options: ['Bonjour', 'Pardon', 'Merci'], correct: 1 },
+      { char: 7, speech: 'Camille est en retard.', prompt: 'Je suis … , je suis en retard.', options: ['content', 'désolée', 'fatigué'], correct: 1 },
+      { char: 8, speech: 'Nicolas ne comprend pas.', prompt: '… , pouvez-vous répéter ?', options: ['Excusez-moi', 'Bonjour', 'Au revoir'], correct: 0 },
+      { char: 9, speech: 'Émilie a fait une erreur.', prompt: 'Je m\'… .', options: ['amuse', 'excuse', 'appelle'], correct: 1 },
+      { char: 10, speech: 'Thomas dérange quelqu\'un.', prompt: '… de vous déranger.', options: ['Désolé', 'Content', 'Heureux'], correct: 0 },
+      { char: 11, speech: 'Léa répond à des excuses.', prompt: 'Quelqu\'un vous dit « Pardon ». Vous répondez :', options: ['Ce n\'est rien !', 'Au revoir !', 'Bonjour !'], correct: 0 }
+    ]
+  },
+  // 13. Les professions (1) — FAIRE
+  {
+    title: 'Les professions (1)',
+    dialogues: [
+      { char: 0, speech: 'Marie parle de son travail.', prompt: 'Qu\'est-ce que vous … dans la vie ?', options: ['faites', 'faisons', 'fais'], correct: 0 },
+      { char: 1, speech: 'Pierre est médecin.', prompt: 'Je … médecin.', options: ['suis', 'fais', 'ai'], correct: 0 },
+      { char: 2, speech: 'Sophie demande.', prompt: 'Qu\'est-ce que tu … ?', options: ['fait', 'fais', 'faites'], correct: 1 },
+      { char: 3, speech: 'Jean est professeur.', prompt: 'Il est … . Il enseigne à l\'école.', options: ['boulanger', 'professeur', 'médecin'], correct: 1 },
+      { char: 4, speech: 'Luc parle de sa femme.', prompt: 'Elle est … . Elle travaille à l\'hôpital.', options: ['infirmière', 'avocate', 'serveuse'], correct: 0 },
+      { char: 5, speech: 'Claire décrit son métier.', prompt: 'Je … de la musique. Je suis musicienne.', options: ['fait', 'fais', 'faites'], correct: 1 }
+    ]
+  },
+  // 14. Les professions (2) — TRAVAILLER
+  {
+    title: 'Les professions (2)',
+    dialogues: [
+      { char: 6, speech: 'Paul parle de son travail.', prompt: 'Je … dans un bureau.', options: ['travaille', 'travailles', 'travaillent'], correct: 0 },
+      { char: 7, speech: 'Camille pose une question.', prompt: 'Où … -vous ?', options: ['travaille', 'travaillons', 'travaillez'], correct: 2 },
+      { char: 8, speech: 'Nicolas est serveur.', prompt: 'Il … dans un restaurant.', options: ['travaille', 'travaillons', 'travaillez'], correct: 0 },
+      { char: 9, speech: 'Émilie et ses collègues.', prompt: 'Nous … ensemble.', options: ['travaillent', 'travaillons', 'travaillez'], correct: 1 },
+      { char: 10, speech: 'Thomas est boulanger.', prompt: 'Un … fait du pain.', options: ['serveur', 'boulanger', 'avocat'], correct: 1 },
+      { char: 11, speech: 'Léa travaille à la maison.', prompt: 'Je travaille … la maison.', options: ['à', 'dans', 'sur'], correct: 0 }
+    ]
+  },
+  // 15. Où allez-vous ? (1) — ALLER
+  {
+    title: 'Où allez-vous ? (1)',
+    dialogues: [
+      { char: 0, speech: 'Marie va au marché.', prompt: 'Je … au marché.', options: ['vais', 'vas', 'va'], correct: 0 },
+      { char: 1, speech: 'Pierre demande.', prompt: 'Où … -tu ?', options: ['vais', 'vas', 'allons'], correct: 1 },
+      { char: 2, speech: 'Sophie et Marie sortent.', prompt: 'Nous … au cinéma.', options: ['allons', 'allez', 'vont'], correct: 0 },
+      { char: 3, speech: 'Jean parle de ses amis.', prompt: 'Ils … au parc.', options: ['allons', 'allez', 'vont'], correct: 2 },
+      { char: 4, speech: 'Luc demande poliment.', prompt: 'Où … -vous ?', options: ['vas', 'allez', 'allons'], correct: 1 },
+      { char: 5, speech: 'Claire va à l\'école.', prompt: 'Elle … à l\'école.', options: ['vais', 'va', 'vont'], correct: 1 }
+    ]
+  },
+  // 16. Où allez-vous ? (2)
+  {
+    title: 'Où allez-vous ? (2)',
+    dialogues: [
+      { char: 6, speech: 'Paul va au supermarché.', prompt: 'Je vais … supermarché.', options: ['à la', 'au', 'à l\''], correct: 1 },
+      { char: 7, speech: 'Camille va à la pharmacie.', prompt: 'Elle va … pharmacie.', options: ['au', 'à la', 'à l\''], correct: 1 },
+      { char: 8, speech: 'Nicolas va à l\'hôpital.', prompt: 'Il va … hôpital.', options: ['au', 'à la', 'à l\''], correct: 2 },
+      { char: 9, speech: 'Émilie va aux magasins.', prompt: 'Elle va … magasins.', options: ['au', 'à la', 'aux'], correct: 2 },
+      { char: 10, speech: 'Thomas demande son chemin.', prompt: 'Pour aller … la gare, s\'il vous plaît ?', options: ['au', 'à', 'aux'], correct: 1 },
+      { char: 11, speech: 'Léa va à la poste.', prompt: 'Je vais … poste.', options: ['au', 'à la', 'à l\''], correct: 1 }
+    ]
+  },
+  // 17. D'où venez-vous ? (1) — VENIR
+  {
+    title: 'D\'où venez-vous ? (1)',
+    dialogues: [
+      { char: 0, speech: 'Marie vient de Paris.', prompt: 'Je … de Paris.', options: ['viens', 'vient', 'venons'], correct: 0 },
+      { char: 1, speech: 'Pierre demande.', prompt: 'D\'où … -vous ?', options: ['viens', 'venez', 'viennent'], correct: 1 },
+      { char: 2, speech: 'Sophie vient d\'Italie.', prompt: 'Elle … d\'Italie.', options: ['viens', 'vient', 'venons'], correct: 1 },
+      { char: 3, speech: 'Jean et Marie parlent.', prompt: 'Nous … de France.', options: ['venez', 'venons', 'viennent'], correct: 1 },
+      { char: 4, speech: 'Luc demande à un ami.', prompt: 'Tu … d\'où ?', options: ['viens', 'vient', 'venez'], correct: 0 },
+      { char: 5, speech: 'Claire parle de ses amis.', prompt: 'Ils … du Japon.', options: ['venons', 'venez', 'viennent'], correct: 2 }
+    ]
+  },
+  // 18. D'où venez-vous ? (2)
+  {
+    title: 'D\'où venez-vous ? (2)',
+    dialogues: [
+      { char: 6, speech: 'Paul vient du Brésil.', prompt: 'Il vient … Brésil.', options: ['de', 'du', 'des'], correct: 1 },
+      { char: 7, speech: 'Camille vient de France.', prompt: 'Elle vient … France.', options: ['de', 'du', 'des'], correct: 0 },
+      { char: 8, speech: 'Nicolas vient des États-Unis.', prompt: 'Il vient … États-Unis.', options: ['de', 'du', 'des'], correct: 2 },
+      { char: 9, speech: 'Émilie vient du Maroc.', prompt: 'Je viens … Maroc.', options: ['de', 'du', 'des'], correct: 1 },
+      { char: 10, speech: 'Thomas vient d\'Angleterre.', prompt: 'Il vient … Angleterre.', options: ['de', 'd\'', 'du'], correct: 1 },
+      { char: 11, speech: 'Léa vient de Belgique.', prompt: 'Elle vient … Belgique.', options: ['de', 'du', 'des'], correct: 0 }
+    ]
+  },
+  // 19. Les transports (1) — PARTIR
+  {
+    title: 'Les transports (1)',
+    dialogues: [
+      { char: 12, speech: 'Antoine part en voyage.', prompt: 'Je … demain matin.', options: ['pars', 'part', 'partons'], correct: 0 },
+      { char: 13, speech: 'Monique demande.', prompt: 'Quand … -vous ?', options: ['pars', 'partez', 'partent'], correct: 1 },
+      { char: 14, speech: 'Henri part ce soir.', prompt: 'Il … à huit heures.', options: ['pars', 'part', 'partons'], correct: 1 },
+      { char: 15, speech: 'Julie et Marc partent.', prompt: 'Nous … en train.', options: ['partez', 'partons', 'partent'], correct: 1 },
+      { char: 16, speech: 'Marc prend le bus.', prompt: 'Tu … en bus ?', options: ['pars', 'part', 'partez'], correct: 0 },
+      { char: 17, speech: 'Isabelle parle de ses amis.', prompt: 'Ils … en avion.', options: ['partons', 'partez', 'partent'], correct: 2 }
+    ]
+  },
+  // 20. Les transports (2) — ARRIVER
+  {
+    title: 'Les transports (2)',
+    dialogues: [
+      { char: 18, speech: 'Louis arrive à la gare.', prompt: 'J\'… à la gare.', options: ['arrive', 'arrives', 'arrivons'], correct: 0 },
+      { char: 19, speech: 'Chloé demande.', prompt: 'Quand … -tu ?', options: ['arrive', 'arrives', 'arrivez'], correct: 1 },
+      { char: 20, speech: 'François arrive en retard.', prompt: 'Il … toujours en retard.', options: ['arrive', 'arrives', 'arrivons'], correct: 0 },
+      { char: 21, speech: 'Nathalie et son mari arrivent.', prompt: 'Nous … à midi.', options: ['arrivez', 'arrivons', 'arrivent'], correct: 1 },
+      { char: 22, speech: 'Philippe attend ses amis.', prompt: 'Ils … ce soir.', options: ['arrivons', 'arrivez', 'arrivent'], correct: 2 },
+      { char: 23, speech: 'Martine prend le train.', prompt: 'Le train … à quelle heure ?', options: ['arrive', 'arrives', 'arrivez'], correct: 0 }
+    ]
+  },
+  // 21. Les transports (3) — PRENDRE
+  {
+    title: 'Les transports (3)',
+    dialogues: [
+      { char: 0, speech: 'Marie prend le métro.', prompt: 'Je … le métro.', options: ['prends', 'prend', 'prenons'], correct: 0 },
+      { char: 1, speech: 'Pierre demande.', prompt: 'Tu … le bus ?', options: ['prends', 'prend', 'prenez'], correct: 0 },
+      { char: 2, speech: 'Sophie prend le train.', prompt: 'Elle … le train.', options: ['prends', 'prend', 'prenons'], correct: 1 },
+      { char: 3, speech: 'Jean et Marie voyagent.', prompt: 'Nous … le TGV.', options: ['prenez', 'prenons', 'prennent'], correct: 1 },
+      { char: 4, speech: 'Luc demande poliment.', prompt: 'Vous … un taxi ?', options: ['prends', 'prenons', 'prenez'], correct: 2 },
+      { char: 5, speech: 'Claire parle de ses voisins.', prompt: 'Ils … le tramway.', options: ['prenons', 'prenez', 'prennent'], correct: 2 }
+    ]
+  },
+  // 22. Se situer dans l'espace — SAVOIR
+  {
+    title: 'Se situer dans l\'espace',
+    dialogues: [
+      { char: 6, speech: 'Paul cherche la poste.', prompt: 'La poste est … de la banque.', options: ['à côté', 'dans', 'sous'], correct: 0 },
+      { char: 7, speech: 'Camille demande.', prompt: 'Vous … où est la gare ?', options: ['savez', 'savent', 'sais'], correct: 0 },
+      { char: 8, speech: 'Nicolas indique le chemin.', prompt: 'Le musée est … la place.', options: ['sous', 'sur', 'derrière'], correct: 1 },
+      { char: 9, speech: 'Émilie décrit sa maison.', prompt: 'Le jardin est … la maison.', options: ['devant', 'dans', 'sur'], correct: 0 },
+      { char: 10, speech: 'Thomas ne sait pas.', prompt: 'Je ne … pas où c\'est.', options: ['sais', 'sait', 'savons'], correct: 0 },
+      { char: 11, speech: 'Léa explique.', prompt: 'La boulangerie est … de la pharmacie.', options: ['loin', 'sous', 'dans'], correct: 0 }
+    ]
+  },
+  // 23. La ville
+  {
+    title: 'La ville',
+    dialogues: [
+      { char: 12, speech: 'Antoine visite la ville.', prompt: 'L\'endroit où on achète du pain est une …', options: ['pharmacie', 'boulangerie', 'librairie'], correct: 1 },
+      { char: 13, speech: 'Monique va à la poste.', prompt: 'On envoie des lettres à la …', options: ['banque', 'école', 'poste'], correct: 2 },
+      { char: 14, speech: 'Henri cherche une pharmacie.', prompt: 'On achète des médicaments à la …', options: ['boucherie', 'pharmacie', 'épicerie'], correct: 1 },
+      { char: 15, speech: 'Julie va à la banque.', prompt: 'On retire de l\'argent à la …', options: ['poste', 'mairie', 'banque'], correct: 2 },
+      { char: 16, speech: 'Marc visite un musée.', prompt: 'On regarde des tableaux au …', options: ['cinéma', 'musée', 'marché'], correct: 1 },
+      { char: 17, speech: 'Isabelle traverse la place.', prompt: 'Un grand espace ouvert en ville est une …', options: ['rue', 'place', 'avenue'], correct: 1 }
+    ]
+  },
+  // 24. Demander son chemin (1) — CHERCHER
+  {
+    title: 'Demander son chemin (1)',
+    dialogues: [
+      { char: 0, speech: 'Marie est perdue.', prompt: 'Excusez-moi, je … la gare.', options: ['cherche', 'cherches', 'cherchons'], correct: 0 },
+      { char: 1, speech: 'Pierre aide Marie.', prompt: '… tout droit, puis tournez à gauche.', options: ['Allez', 'Venez', 'Prenez'], correct: 0 },
+      { char: 2, speech: 'Sophie demande son chemin.', prompt: 'Où est la … la plus proche ?', options: ['boulangerie', 'montagne', 'plage'], correct: 0 },
+      { char: 3, speech: 'Jean indique la direction.', prompt: 'Tournez … droite au feu rouge.', options: ['à', 'en', 'de'], correct: 0 },
+      { char: 4, speech: 'Luc cherche le métro.', prompt: 'Nous … la station de métro.', options: ['cherchons', 'cherchez', 'cherchent'], correct: 0 },
+      { char: 5, speech: 'Claire donne des indications.', prompt: 'Continuez tout … .', options: ['gauche', 'droit', 'droite'], correct: 1 }
+    ]
+  },
+  // 25. Demander son chemin (2) — bus et métro
+  {
+    title: 'Demander son chemin (2)',
+    dialogues: [
+      { char: 6, speech: 'Paul prend le bus.', prompt: 'Où est l\'… de bus ?', options: ['arrêt', 'avenue', 'entrée'], correct: 0 },
+      { char: 7, speech: 'Camille cherche le métro.', prompt: 'La … de métro est là-bas.', options: ['gare', 'station', 'rue'], correct: 1 },
+      { char: 8, speech: 'Nicolas achète un ticket.', prompt: 'Un … , s\'il vous plaît.', options: ['ticket', 'pain', 'café'], correct: 0 },
+      { char: 9, speech: 'Émilie demande.', prompt: 'Quelle … va à la gare ?', options: ['route', 'ligne', 'rue'], correct: 1 },
+      { char: 10, speech: 'Thomas change de ligne.', prompt: 'Vous devez … à la prochaine station.', options: ['descendre', 'manger', 'dormir'], correct: 0 },
+      { char: 11, speech: 'Léa est dans le métro.', prompt: 'Le prochain … est dans deux minutes.', options: ['bus', 'métro', 'train'], correct: 1 }
+    ]
+  },
+  // 26. À la boulangerie — ACHETER
+  {
+    title: 'À la boulangerie',
+    dialogues: [
+      { char: 12, speech: 'Antoine entre dans la boulangerie.', prompt: 'Bonjour ! Je voudrais une … , s\'il vous plaît.', options: ['baguette', 'tomate', 'orange'], correct: 0 },
+      { char: 13, speech: 'Monique achète du pain.', prompt: 'J\'… du pain tous les jours.', options: ['achète', 'achètes', 'achetons'], correct: 0 },
+      { char: 14, speech: 'Henri demande le prix.', prompt: 'Ça … combien ?', options: ['fait', 'fais', 'font'], correct: 0 },
+      { char: 15, speech: 'Julie veut un croissant.', prompt: 'Un … au beurre, s\'il vous plaît.', options: ['pain', 'croissant', 'gâteau'], correct: 1 },
+      { char: 16, speech: 'Marc paie.', prompt: 'Voilà deux euros. Merci et … !', options: ['bonjour', 'bonsoir', 'au revoir'], correct: 2 },
+      { char: 17, speech: 'Isabelle achète pour sa famille.', prompt: 'Nous … trois baguettes.', options: ['achète', 'achetons', 'achètent'], correct: 1 }
+    ]
+  },
+  // 27. À la pâtisserie
+  {
+    title: 'À la pâtisserie',
+    dialogues: [
+      { char: 0, speech: 'Marie entre dans la pâtisserie.', prompt: 'Bonjour ! Je voudrais un … au chocolat.', options: ['éclair', 'pain', 'fromage'], correct: 0 },
+      { char: 1, speech: 'Pierre choisit un gâteau.', prompt: 'Je prends une … aux fraises.', options: ['baguette', 'tarte', 'soupe'], correct: 1 },
+      { char: 2, speech: 'Sophie hésite.', prompt: 'Qu\'est-ce que vous me … ?', options: ['conseillez', 'mangez', 'achetez'], correct: 0 },
+      { char: 3, speech: 'Jean achète des macarons.', prompt: 'Je voudrais six … , s\'il vous plaît.', options: ['baguettes', 'macarons', 'tartes'], correct: 1 },
+      { char: 4, speech: 'Luc demande le prix.', prompt: 'C\'est combien, le … ?', options: ['mille-feuille', 'fromage', 'jambon'], correct: 0 },
+      { char: 5, speech: 'Claire est contente.', prompt: 'C\'est … ! Merci beaucoup !', options: ['horrible', 'délicieux', 'froid'], correct: 1 }
+    ]
+  },
+  // 28. Dans un café : les boissons
+  {
+    title: 'Dans un café : les boissons',
+    dialogues: [
+      { char: 6, speech: 'Paul entre dans un café.', prompt: 'Bonjour ! Un …, s\'il vous plaît.', options: ['café', 'pain', 'fromage'], correct: 0 },
+      { char: 7, speech: 'Camille commande.', prompt: 'Je voudrais un … d\'orange.', options: ['gâteau', 'jus', 'morceau'], correct: 1 },
+      { char: 8, speech: 'Nicolas a soif.', prompt: 'Une bouteille d\'… , s\'il vous plaît.', options: ['eau', 'huile', 'air'], correct: 0 },
+      { char: 9, speech: 'Émilie prend un thé.', prompt: 'Un … vert, s\'il vous plaît.', options: ['café', 'chocolat', 'thé'], correct: 2 },
+      { char: 10, speech: 'Thomas demande l\'addition.', prompt: 'L\'… , s\'il vous plaît.', options: ['entrée', 'addition', 'adresse'], correct: 1 },
+      { char: 11, speech: 'Léa laisse un pourboire.', prompt: 'Gardez la … .', options: ['monnaie', 'carte', 'bouteille'], correct: 0 }
+    ]
+  },
+  // 29. Au marché : les légumes
+  {
+    title: 'Au marché : les légumes',
+    dialogues: [
+      { char: 12, speech: 'Antoine va au marché.', prompt: 'Bonjour ! Je voudrais un kilo de … .', options: ['tomates', 'café', 'pain'], correct: 0 },
+      { char: 13, speech: 'Monique achète des légumes.', prompt: 'Une … verte, s\'il vous plaît.', options: ['salade', 'baguette', 'tarte'], correct: 0 },
+      { char: 14, speech: 'Henri achète des pommes de terre.', prompt: 'Deux kilos de pommes de … .', options: ['mer', 'terre', 'l\'air'], correct: 1 },
+      { char: 15, speech: 'Julie veut des carottes.', prompt: 'Une botte de … , s\'il vous plaît.', options: ['carottes', 'croissants', 'macarons'], correct: 0 },
+      { char: 16, speech: 'Marc demande le prix.', prompt: 'C\'est … le kilo ?', options: ['quand', 'combien', 'comment'], correct: 1 },
+      { char: 17, speech: 'Isabelle remercie le vendeur.', prompt: '… beaucoup, monsieur !', options: ['Pardon', 'Merci', 'Bonjour'], correct: 1 }
+    ]
+  }
+];
+
+// ===================== GAME STATE =====================
+const state = {
+  screen: 'start', // start | game | levelResult | gameOver | victory
+  lives: 3,
+  currentLevel: 0,
+  currentDialogue: 0,
+  answered: false,
+  selectedOption: -1,
+  correctThisLevel: 0,
+  totalThisLevel: 0
+};
+
+const app = document.getElementById('app');
+
+// ===================== RENDER FUNCTIONS =====================
+function getAvatar(charIndex) {
+  const ch = CHARACTERS[charIndex];
+  const fn = AVATARS[ch.avatar];
+  return fn ? fn(ch.c1, ch.c2) : '';
+}
+
+function renderHearts(lives) {
+  let h = '';
+  for (let i = 0; i < 3; i++) {
+    h += i < lives ? '❤️' : '🖤';
+  }
+  return h;
+}
+
+function render() {
+  switch (state.screen) {
+    case 'start': renderStart(); break;
+    case 'game': renderGame(); break;
+    case 'levelResult': renderLevelResult(); break;
+    case 'gameOver': renderGameOver(); break;
+    case 'victory': renderVictory(); break;
+  }
+}
+
+function renderStart() {
+  app.innerHTML = `
+    <div class="screen">
+      <div class="fleur">⚜</div>
+      <h1>Apprendre le français</h1>
+      <h2>Jeu de dialogues — Niveau A1</h2>
+      <div class="decorative-line"></div>
+      <p>Bienvenue ! Lisez les dialogues et choisissez la bonne réponse. Vous avez trois vies. Bonne chance !</p>
+      <button class="big-btn" onclick="startGame()">Commencer</button>
+    </div>
+  `;
+}
+
+function renderGame() {
+  const level = LEVELS[state.currentLevel];
+  const dlg = level.dialogues[state.currentDialogue];
+  const ch = CHARACTERS[dlg.char];
+  const progress = ((state.currentDialogue) / level.dialogues.length) * 100;
+
+  let optionsHTML = '';
+  dlg.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (state.answered) {
+      if (i === dlg.correct) cls += ' correct';
+      else if (i === state.selectedOption && i !== dlg.correct) cls += ' wrong';
+    }
+    const disabled = state.answered ? 'disabled' : '';
+    optionsHTML += `<button class="${cls}" ${disabled} onclick="selectOption(${i})">${opt}</button>`;
+  });
+
+  let feedbackHTML = '';
+  if (state.answered) {
+    if (state.selectedOption === dlg.correct) {
+      feedbackHTML = `<div class="feedback positive">${POSITIVE[Math.floor(Math.random() * POSITIVE.length)]}</div>`;
+    } else {
+      feedbackHTML = `<div class="feedback negative">${NEGATIVE[Math.floor(Math.random() * NEGATIVE.length)]}</div>`;
+    }
+  }
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="hearts">${renderHearts(state.lives)}</div>
+      <div class="level-label">Niveau ${state.currentLevel + 1} : ${level.title}</div>
+    </div>
+    <div class="progress-wrapper">
+      <div class="progress-bar" style="width: ${progress}%"></div>
+    </div>
+    <div class="dialogue-area" id="dialogue-area">
+      <div class="avatar-wrapper">${getAvatar(dlg.char)}</div>
+      <div class="char-name">${ch.name}</div>
+      <div class="speech-bubble">
+        <div style="font-size:0.85rem;color:var(--text-light);margin-bottom:8px;">${dlg.speech}</div>
+        <div>${dlg.prompt}</div>
+      </div>
+      <div class="options">${optionsHTML}</div>
+      ${feedbackHTML}
+      <button class="continue-btn" id="continueBtn" style="display:${state.answered ? 'inline-block' : 'none'}" onclick="nextDialogue()">Continuer →</button>
+    </div>
+  `;
+}
+
+function renderLevelResult() {
+  const level = LEVELS[state.currentLevel];
+  const pct = Math.round((state.correctThisLevel / state.totalThisLevel) * 100);
+  const nextExists = state.currentLevel + 1 < LEVELS.length;
+  const btnText = nextExists ? 'Niveau suivant →' : 'Voir le résultat final';
+
+  app.innerHTML = `
+    <div class="screen">
+      <div class="fleur">⚜</div>
+      <h1>Niveau terminé !</h1>
+      <h2>${level.title}</h2>
+      <div class="result-box">
+        ${renderHearts(state.lives)}<br><br>
+        Bonnes réponses : <strong>${state.correctThisLevel} / ${state.totalThisLevel}</strong><br>
+        Score : <strong>${pct}%</strong>
+      </div>
+      <button class="big-btn" onclick="goNextLevel()">${btnText}</button>
+    </div>
+  `;
+}
+
+function renderGameOver() {
+  app.innerHTML = `
+    <div class="screen shake">
+      <div class="fleur" style="color:var(--red);">✖</div>
+      <h1>Fin de la partie</h1>
+      <h2>Vous avez perdu toutes vos vies</h2>
+      <div class="result-box">
+        Niveau atteint : <strong>${state.currentLevel + 1} — ${LEVELS[state.currentLevel].title}</strong><br><br>
+        Ne vous découragez pas ! La pratique mène à la perfection.
+      </div>
+      <button class="big-btn" onclick="restartGame()">Recommencer</button>
+    </div>
+  `;
+}
+
+function renderVictory() {
+  app.innerHTML = `
+    <div class="screen">
+      <div class="fleur">🏆</div>
+      <h1>Félicitations !</h1>
+      <h2>Vous avez terminé tous les niveaux !</h2>
+      <div class="result-box">
+        Vies restantes : ${renderHearts(state.lives)}<br><br>
+        Vous avez complété les <strong>29 niveaux</strong> de ce jeu.<br>
+        Votre français est excellent ! Continuez à pratiquer !
+      </div>
+      <button class="big-btn" onclick="restartGame()">Rejouer</button>
+    </div>
+  `;
+}
+
+// ===================== GAME LOGIC =====================
+function startGame() {
+  state.screen = 'game';
+  state.lives = 3;
+  state.currentLevel = 0;
+  state.currentDialogue = 0;
+  state.answered = false;
+  state.selectedOption = -1;
+  state.correctThisLevel = 0;
+  state.totalThisLevel = 0;
+  render();
+}
+
+function restartGame() {
+  state.screen = 'start';
+  state.lives = 3;
+  state.currentLevel = 0;
+  state.currentDialogue = 0;
+  state.answered = false;
+  state.selectedOption = -1;
+  state.correctThisLevel = 0;
+  state.totalThisLevel = 0;
+  render();
+}
+
+function selectOption(index) {
+  if (state.answered) return;
+  state.answered = true;
+  state.selectedOption = index;
+  state.totalThisLevel++;
+
+  const level = LEVELS[state.currentLevel];
+  const dlg = level.dialogues[state.currentDialogue];
+
+  if (index === dlg.correct) {
+    state.correctThisLevel++;
+  } else {
+    state.lives--;
+    if (state.lives <= 0) {
+      state.screen = 'gameOver';
+      render();
+      return;
+    }
+  }
+  render();
+}
+
+function nextDialogue() {
+  const level = LEVELS[state.currentLevel];
+  state.currentDialogue++;
+  state.answered = false;
+  state.selectedOption = -1;
+
+  if (state.currentDialogue >= level.dialogues.length) {
+    state.screen = 'levelResult';
+  } else {
+    state.screen = 'game';
+  }
+  render();
+}
+
+function goNextLevel() {
+  state.currentLevel++;
+  state.currentDialogue = 0;
+  state.answered = false;
+  state.selectedOption = -1;
+  state.correctThisLevel = 0;
+  state.totalThisLevel = 0;
+
+  if (state.currentLevel >= LEVELS.length) {
+    state.screen = 'victory';
+  } else {
+    state.screen = 'game';
+  }
+  render();
+}
+
+// Make functions globally accessible
+window.startGame = startGame;
+window.restartGame = restartGame;
+window.selectOption = selectOption;
+window.nextDialogue = nextDialogue;
+window.goNextLevel = goNextLevel;
+
+// Initial render
+render();
+</script>
+</body>
+</html>
