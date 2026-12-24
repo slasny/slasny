@@ -84,7 +84,7 @@ function dodge(dt) {
   let lean = (held.right ? 1 : 0) - (held.left ? 1 : 0);
   if (look.gyro && !lean) {
     const roll = -Math.asin(clamp(right.y, -1, 1)) / RAD;
-    lean = Math.sign(roll) * clamp((Math.abs(roll) - 10) / 18, 0, 1);
+    lean = Math.sign(roll) * clamp((Math.abs(roll) - 18) / 18, 0, 1);
   }
   right.y = 0;
   const goal = right.normalize().multiplyScalar(lean * 0.9);
@@ -212,7 +212,7 @@ function addDrone(p) {
   const shadow = new THREE.Mesh(build.shadowGeo, build.shadowMat);
   shadow.rotation.x = -Math.PI / 2;
   scene.add(mesh, shadow);
-  drones.push({ mesh, shadow, angle: p.angle, hp: 2, goal: hoverPoint(p.angle), move: rand(2, 3.5), attack: rand(1.6, 3), charge: 0, flash: 0, phase: rand(0, 6) });
+  drones.push({ mesh, shadow, angle: p.angle, hp: wave < 3 ? 1 : 2, goal: hoverPoint(p.angle), move: rand(4, 6), attack: rand(2.5, 4), charge: 0, flash: 0, phase: rand(0, 6) });
 }
 
 function hoverPoint(a) {
@@ -221,6 +221,18 @@ function hoverPoint(a) {
 }
 
 const ray = new THREE.Ray();
+// Допуск росте з відстанню, щоб далекий дрон був не важчою ціллю за ближнього.
+function targetInSight() {
+  camera.updateMatrixWorld();
+  ray.origin.setFromMatrixPosition(camera.matrixWorld);
+  ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
+  let target = null, near = 9;
+  for (const [list, radius] of [[drones, 0.3], [bolts, 0.2]]) for (const o of list) {
+    const along = o.mesh.position.clone().sub(ray.origin).dot(ray.direction);
+    if (along > 0 && along < near && ray.distanceToPoint(o.mesh.position) < radius + along * 0.06) { near = along; target = o; }
+  }
+  return { target, near };
+}
 function shoot(e) {
   e?.preventDefault?.();
   if (state === 'duel') return duelShot();
@@ -230,14 +242,7 @@ function shoot(e) {
   if (ammo === 0) { reload = 1.1; sound.reload(); }
   blaster.userData.kick = 1;
   sound.shot();
-  camera.updateMatrixWorld();
-  ray.origin.setFromMatrixPosition(camera.matrixWorld);
-  ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
-  let target = null, near = 9;
-  for (const [list, radius] of [[drones, 0.3], [bolts, 0.24]]) for (const o of list) {
-    const along = o.mesh.position.clone().sub(ray.origin).dot(ray.direction);
-    if (along > 0 && along < near && ray.distanceToPoint(o.mesh.position) < radius) { near = along; target = o; }
-  }
+  const { target, near } = targetInSight();
   tracer(ray.at(target ? near : 6, V()));
   if (target) {
     flashCross();
@@ -322,8 +327,11 @@ function step(dt) {
 
   const head = camera.position;
   for (const d of drones) {
-    if ((d.move -= dt) <= 0) { d.goal = hoverPoint(d.angle); d.move = rand(2, 3.5); }
-    d.mesh.position.lerp(d.goal, 1 - Math.exp(-dt * 1.7));
+    if ((d.move -= dt) <= 0) { d.goal = hoverPoint(d.angle); d.move = rand(4, 6); }
+    // Перед пострілом дрон зависає: це найкращий момент, щоб його збити.
+    const speed = d.charge > 0 ? 0 : Math.min(0.4 + wave * 0.06, 0.9);
+    const way = d.goal.clone().sub(d.mesh.position);
+    d.mesh.position.add(way.clampLength(0, Math.min(speed, way.length() * 1.5) * dt));
     d.mesh.position.y += Math.sin(time * 3 + d.phase) * 0.12 * dt;
     d.mesh.lookAt(head);
     d.shadow.position.set(d.mesh.position.x, FLOOR + 0.01, d.mesh.position.z);
@@ -353,7 +361,7 @@ function fireBolt(d, head) {
   const mesh = new THREE.Mesh(build.boltGeo, build.boltMat);
   mesh.position.copy(d.mesh.position);
   scene.add(mesh);
-  const vel = head.clone().sub(mesh.position).setLength(Math.min(2 + wave * 0.15, 3.6));
+  const vel = head.clone().sub(mesh.position).setLength(Math.min(1.5 + wave * 0.12, 3));
   bolts.push({ mesh, vel, life: 4 });
   sound.bolt();
 }
@@ -490,6 +498,7 @@ renderer.setAnimationLoop(now => {
     time += dt;
     aim(dt); dodge(dt); step(dt);
     blaster.userData.pose(dt);
+    $('cross').classList.toggle('lock', !!targetInSight().target);
   } else if (state === 'duel') duelFrame(now);
   if (sayLeft > 0 && (sayLeft -= dt) <= 0) $('msg').textContent = '';
   build.time.value = calm ? 0 : time;
