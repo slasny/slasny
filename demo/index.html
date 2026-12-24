@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Дрони в кімнаті</title>
+<meta name="claude:search" content="Демка AR-шутера для телефону: дрони вилазять із порталів у стінах, гравець цілиться поворотом телефону, стріляє й ухиляється нахилом. Є другий режим, який перевіряє влучання по людині через камеру. Червоно-синій іграшковий стиль, 3D-графіка, працює і без камери з мишею.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&family=Unbounded:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<canvas id="pose"></canvas>
+<div id="hurt"></div>
+<div id="arrows"></div>
+
+<main id="menu">
+  <h1>Дрони в&nbsp;кімнаті</h1>
+  <p>Вони лізуть зі стін. Повертай телефон, щоб цілитись, і нахиляй його вбік, щоб ухилитись від пострілу.</p>
+  <div class="row">
+    <button id="solo" class="main">Грати з камерою</button>
+    <button id="nocam">Грати без камери</button>
+    <button id="duel">Тест хіта по людині</button>
+  </div>
+  <p id="note" role="status"></p>
+  <claude-share></claude-share>
+</main>
+
+<section id="hud">
+  <div id="top">
+    <div><b id="score">0</b><span id="wave">Хвиля 1</span></div>
+    <div id="hp" aria-label="Здоров'я"></div>
+    <button id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="22"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="cross"><i></i></div>
+  <p id="msg" role="status"></p>
+  <div id="ammo" aria-label="Набої"></div>
+  <div id="dodge">
+    <button id="left" aria-label="Ухилитись ліворуч"><svg viewBox="0 0 24 24" width="28"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="right" aria-label="Ухилитись праворуч"><svg viewBox="0 0 24 24" width="28"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <button id="fire">Вогонь</button>
+</section>
+
+<section id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <h2 id="ptitle"></h2>
+  <p id="ptext"></p>
+  <div class="row"><button id="again" class="main"></button><button id="exit">До меню</button></div>
+</section>
+<script type="module" src="main.js"></script>
+</body>
+</html>

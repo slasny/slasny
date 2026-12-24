@@ -6,7 +6,7 @@ This file provides guidance to AI assistants (Claude and others) working in this
 
 ## Repository Overview
 
-This repository is currently in its initial state with no source files committed yet. This file will be updated as the project structure and conventions are established.
+AR shooter for phones: solo against drones, later 1v1 in one room. So far it holds a web demo in `demo/` (plain ES modules, three.js from a CDN, no build step).
 
 **Repository:** `slasny/slasny`
 **Remote:** Configured via local proxy
@@ -60,23 +60,28 @@ This repository is currently in its initial state with no source files committed
 
 ## Project Structure
 
-*(To be populated once source files are added)*
-
 ```
 slasny/
 ├── CLAUDE.md          # This file
-└── ...                # Source files to be added
+└── demo/
+    ├── index.html     # Markup
+    ├── style.css
+    ├── main.js        # Game loop, aiming, camera, UI
+    ├── models.js      # Procedural three.js models
+    ├── sound.js       # WebAudio effects
+    ├── duel.js        # Hit test on a real person (MediaPipe Pose)
+    ├── fetch-vendor.sh
+    └── vendor/        # MediaPipe files, git-ignored
 ```
 
 ---
 
 ## Commands
 
-*(To be populated as scripts and tooling are established)*
-
 | Command | Description |
 |---------|-------------|
-| *(none yet)* | |
+| `demo/fetch-vendor.sh` | Download MediaPipe and the pose model (needed for the hit test) |
+| `python3 -m http.server -d demo` | Serve the demo; a phone needs HTTPS for the camera and gyroscope |
 
 ---
 
